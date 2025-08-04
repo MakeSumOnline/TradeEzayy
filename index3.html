@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Prediction Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* Rainbow glowing background */
+        .rainbow-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff);
+            background-size: 400% 400%;
+            z-index: -2;
+            opacity: 0.05;
+            animation: rainbow 15s ease infinite;
+        }
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Bitcoin trading canvas */
+        #bitcoinCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        /* Crypto rain canvas */
+        #cryptoRainCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 20px;
+        }
+        .main-content {
+            flex: 1;
+        }
+        .history-sidebar {
+            width: 250px;
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .history-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #9c27b0;
+            text-shadow: 0 0 10px rgba(156, 39, 176, 0.7);
+        }
+        .history-list {
+            list-style: none;
+        }
+        .history-item {
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+        .history-item:hover {
+            transform: translateX(5px);
+        }
+        .history-item.win {
+            border-left-color: #4caf50;
+        }
+        .history-item.lose {
+            border-left-color: #f44336;
+        }
+        .history-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+        }
+        .history-details {
+            font-size: 14px;
+            color: #bdbdbd;
+        }
+        .history-color {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .history-result {
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .win .history-result {
+            color: #4caf50;
+        }
+        .lose .history-result {
+            color: #f44336;
+        }
+        /* Background decorative elements */
+        .bg-decoration {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+        }
+        .bg-decoration-1 {
+            width: 300px;
+            height: 300px;
+            background: #9c27b0;
+            top: -100px;
+            left: -100px;
+        }
+        .bg-decoration-2 {
+            width: 250px;
+            height: 250px;
+            background: #4caf50;
+            bottom: -50px;
+            right: -50px;
+        }
+        .bg-decoration-3 {
+            width: 200px;
+            height: 200px;
+            background: #f44336;
+            top: 50%;
+            right: 10%;
+        }
+        /* Dynamic neon lights */
+        .neon-lights {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .neon-light {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.8;
+            animation: float 20s infinite ease-in-out;
+        }
+        .neon-light-1 {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(156, 39, 176, 0.8) 0%, rgba(156, 39, 176, 0) 70%);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        .neon-light-2 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(76, 175, 80, 0.8) 0%, rgba(76, 175, 80, 0) 70%);
+            top: 60%;
+            left: 80%;
+            animation-delay: 5s;
+        }
+        .neon-light-3 {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(244, 67, 54, 0.8) 0%, rgba(244, 67, 54, 0) 70%);
+            top: 30%;
+            left: 60%;
+            animation-delay: 10s;
+        }
+        .neon-light-4 {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(33, 150, 243, 0.8) 0%, rgba(33, 150, 243, 0) 70%);
+            top: 70%;
+            left: 20%;
+            animation-delay: 15s;
+        }
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(100px, -50px) scale(1.1);
+            }
+            50% {
+                transform: translate(-50px, 100px) scale(0.9);
+            }
+            75% {
+                transform: translate(-100px, -50px) scale(1.05);
+            }
+        }
+        header {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #9c27b0, #4caf50, #f44336);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(156, 39, 176, 0.5);
+        }
+        .auth-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .user-info {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .user-email {
+            font-size: 16px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+        /* Neon glow for user ID */
+        .neon-glow {
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #0073e6,
+                0 0 20px #0073e6,
+                0 0 25px #0073e6,
+                0 0 30px #0073e6,
+                0 0 35px #0073e6;
+            animation: neon-flicker 2s infinite alternate;
+        }
+        @keyframes neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #0073e6,
+                    0 0 20px #0073e6,
+                    0 0 25px #0073e6,
+                    0 0 30px #0073e6,
+                    0 0 35px #0073e6;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+            }
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .btn:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        .btn:hover:before {
+            transform: translateX(0);
+        }
+        .btn-login {
+            background: linear-gradient(45deg, #4285F4, #34a853);
+            color: white;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+        }
+        .btn-logout {
+            background: linear-gradient(45deg, #f44336, #e91e63);
+            color: white;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+        .balance-section {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-section:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(156, 39, 176, 0.1), rgba(76, 175, 80, 0.1));
+            z-index: -1;
+        }
+        .balance-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .euro-sign {
+            font-size: 36px;
+            font-weight: 700;
+            color: #9c27b0;
+            text-shadow: 0 0 10px rgba(156, 39, 176, 0.7);
+            animation: pulse 2s infinite;
+        }
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #4caf50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.7);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .transaction-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .btn-deposit {
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        .btn-withdraw {
+            background: linear-gradient(45deg, #f44336, #ff9800);
+            color: white;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4);
+        }
+        .betting-section {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .betting-section:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(244, 67, 54, 0.1), rgba(156, 39, 176, 0.1));
+            z-index: -1;
+        }
+        .amount-input {
+            margin-bottom: 25px;
+        }
+        .amount-input label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 16px;
+        }
+        .amount-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .amount-field {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.7);
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .amount-field:focus {
+            outline: none;
+            border-color: #9c27b0;
+            box-shadow: 0 0 10px rgba(156, 39, 176, 0.5);
+        }
+        .color-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .color-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .color-btn:before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .color-btn:hover:before {
+            width: 100%;
+            height: 100%;
+        }
+        .color-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+        .color-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Neon glow animations for each button color */
+        @keyframes neon-glow-red {
+            0%, 100% {
+                box-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #ff0000,
+                    0 0 20px #ff0000,
+                    0 0 25px #ff0000,
+                    0 0 30px #ff0000,
+                    0 0 35px #ff0000,
+                    0 0 40px #ff0000,
+                    0 0 45px #ff0000,
+                    0 0 50px #ff0000,
+                    inset 0 0 20px rgba(255, 0, 0, 0.5);
+            }
+            50% {
+                box-shadow: 
+                    0 0 8px #fff,
+                    0 0 15px #fff,
+                    0 0 20px #ff0000,
+                    0 0 25px #ff0000,
+                    0 0 30px #ff0000,
+                    0 0 35px #ff0000,
+                    0 0 40px #ff0000,
+                    0 0 45px #ff0000,
+                    0 0 50px #ff0000,
+                    0 0 55px #ff0000,
+                    0 0 60px #ff0000,
+                    inset 0 0 30px rgba(255, 0, 0, 0.7);
+            }
+        }
+        
+        @keyframes neon-glow-green {
+            0%, 100% {
+                box-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #00ff00,
+                    0 0 20px #00ff00,
+                    0 0 25px #00ff00,
+                    0 0 30px #00ff00,
+                    0 0 35px #00ff00,
+                    0 0 40px #00ff00,
+                    0 0 45px #00ff00,
+                    0 0 50px #00ff00,
+                    inset 0 0 20px rgba(0, 255, 0, 0.5);
+            }
+            50% {
+                box-shadow: 
+                    0 0 8px #fff,
+                    0 0 15px #fff,
+                    0 0 20px #00ff00,
+                    0 0 25px #00ff00,
+                    0 0 30px #00ff00,
+                    0 0 35px #00ff00,
+                    0 0 40px #00ff00,
+                    0 0 45px #00ff00,
+                    0 0 50px #00ff00,
+                    0 0 55px #00ff00,
+                    0 0 60px #00ff00,
+                    inset 0 0 30px rgba(0, 255, 0, 0.7);
+            }
+        }
+        
+        @keyframes neon-glow-purple {
+            0%, 100% {
+                box-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #9c27b0,
+                    0 0 20px #9c27b0,
+                    0 0 25px #9c27b0,
+                    0 0 30px #9c27b0,
+                    0 0 35px #9c27b0,
+                    0 0 40px #9c27b0,
+                    0 0 45px #9c27b0,
+                    0 0 50px #9c27b0,
+                    inset 0 0 20px rgba(156, 39, 176, 0.5);
+            }
+            50% {
+                box-shadow: 
+                    0 0 8px #fff,
+                    0 0 15px #fff,
+                    0 0 20px #9c27b0,
+                    0 0 25px #9c27b0,
+                    0 0 30px #9c27b0,
+                    0 0 35px #9c27b0,
+                    0 0 40px #9c27b0,
+                    0 0 45px #9c27b0,
+                    0 0 50px #9c27b0,
+                    0 0 55px #9c27b0,
+                    0 0 60px #9c27b0,
+                    inset 0 0 30px rgba(156, 39, 176, 0.7);
+            }
+        }
+        
+        /* Apply neon glow when button is selected */
+        .red-btn.neon-glow-effect {
+            animation: neon-glow-red 1.5s infinite;
+        }
+        
+        .green-btn.neon-glow-effect {
+            animation: neon-glow-green 1.5s infinite;
+        }
+        
+        .purple-btn.neon-glow-effect {
+            animation: neon-glow-purple 1.5s infinite;
+        }
+        
+        .red-btn {
+            background: linear-gradient(135deg, #f44336, #e91e63);
+        }
+        .green-btn {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+        }
+        .purple-btn {
+            background: linear-gradient(135deg, #9c27b0, #673ab7);
+        }
+        .timer-section {
+            text-align: center;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .timer {
+            font-size: 28px;
+            font-weight: 700;
+            color: #9c27b0;
+            text-shadow: 0 0 10px rgba(156, 39, 176, 0.7);
+            animation: pulse 1s infinite;
+        }
+        /* Neon glow for timer */
+        .timer.neon-glow {
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #ff00de,
+                0 0 20px #ff00de,
+                0 0 25px #ff00de,
+                0 0 30px #ff00de,
+                0 0 35px #ff00de;
+            animation: timer-neon-flicker 1s infinite alternate;
+        }
+        @keyframes timer-neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #ff00de,
+                    0 0 20px #ff00de,
+                    0 0 25px #ff00de,
+                    0 0 30px #ff00de,
+                    0 0 35px #ff00de;
+            }
+            20%, 24%, 55% {
+                text-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #ff00de,
+                    0 0 20px #ff00de,
+                    0 0 25px #ff00de,
+                    0 0 30px #ff00de,
+                    0 0 35px #ff00de;
+            }
+        }
+        .result-section {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-section:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(76, 175, 80, 0.1), rgba(244, 67, 54, 0.1));
+            z-index: -1;
+        }
+        .result-color {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .result-message {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+        .login-section {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 50px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-section:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(66, 133, 244, 0.1), rgba(219, 68, 55, 0.1));
+            z-index: -1;
+        }
+        .login-title {
+            font-size: 32px;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #4285F4, #f44336);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        .login-description {
+            margin-bottom: 35px;
+            color: #e0e0e0;
+            font-size: 18px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(50, 50, 50, 0.9));
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-content:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(156, 39, 176, 0.1), rgba(76, 175, 80, 0.1));
+            z-index: -1;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .modal-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #9c27b0, #4caf50);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .close-btn {
+            font-size: 28px;
+            cursor: pointer;
+            color: #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        .close-btn:hover {
+            color: #f44336;
+            transform: rotate(90deg);
+        }
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.7);
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .modal-input:focus {
+            outline: none;
+            border-color: #9c27b0;
+            box-shadow: 0 0 10px rgba(156, 39, 176, 0.5);
+        }
+        .modal-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            background: linear-gradient(45deg, #9c27b0, #673ab7);
+            color: white;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .modal-btn:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        .modal-btn:hover:before {
+            transform: translateX(0);
+        }
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+        .deposit-addresses {
+            margin-bottom: 20px;
+        }
+        .deposit-addresses h3 {
+            margin-bottom: 15px;
+            color: #9c27b0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .deposit-address-item {
+            margin-bottom: 15px;
+        }
+        .deposit-address-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+        }
+        .deposit-address-value {
+            background: rgba(20, 20, 20, 0.7);
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .deposit-limits {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+        .deposit-limits-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #4caf50;
+        }
+        .result-modal-content {
+            text-align: center;
+        }
+        .result-modal-color {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .result-modal-message {
+            font-size: 28px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+        .win-message {
+            color: #4caf50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.7);
+        }
+        .lose-message {
+            color: #f44336;
+            text-shadow: 0 0 10px rgba(244, 67, 54, 0.7);
+        }
+        .login-error {
+            color: #f44336;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+            font-weight: 500;
+        }
+        .auth-switch {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+        .auth-switch a {
+            color: #9c27b0;
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .auth-switch a:hover {
+            color: #4caf50;
+        }
+        /* Euro particles animation */
+        .euro-particle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #FFD700 0%, #FFA500 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+        @keyframes euro-break {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        /* Welcome modal styles */
+        .welcome-modal-content {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .welcome-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #4caf50;
+            text-shadow: 
+                0 0 10px #fff,
+                0 0 20px #fff,
+                0 0 30px #4caf50,
+                0 0 40px #4caf50,
+                0 0 50px #4caf50,
+                0 0 60px #4caf50,
+                0 0 70px #4caf50;
+            animation: welcome-pulse 2s infinite;
+        }
+        @keyframes welcome-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 
+                0 0 10px #4caf50,
+                0 0 20px #4caf50,
+                0 0 30px #4caf50;
+        }
+        .welcome-message {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+        .welcome-user-id {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        .welcome-bonus {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-shadow: 
+                0 0 10px #FFD700,
+                0 0 20px #FFD700,
+                0 0 30px #FFD700;
+        }
+        .bonus-warning {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #f44336;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+        /* Bear and Bull animation */
+        .market-animals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            display: none;
+        }
+        .bear, .bull {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.7;
+        }
+        .bear {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="%23f44336" d="M96 96c0-35.3 28.7-64 64-64s64 28.7 64 64v48h48V96c0-35.3 28.7-64 64-64s64 28.7 64 64v48h48V96c0-35.3 28.7-64 64-64s64 28.7 64 64v48h48V96c0-53-43-96-96-96c-24.6 0-47 9.2-64 24.4C424 9.2 401.6 0 377 0c-35.3 0-66.6 17.9-85 45.1C273.6 17.9 242.3 0 207 0c-24.6 0-47 9.2-64 24.4C126 9.2 103.6 0 79 0C26 0 0 43 0 96v48h48V96zm0 96v48H0v48c0 53 43 96 96 96 24.6 0 47-9.2 64-24.4 17 15.2 39.4 24.4 64 24.4 35.3 0 66.6-17.9 85-45.1 18.4 27.2 49.7 45.1 85 45.1 24.6 0 47-9.2 64-24.4 17 15.2 39.4 24.4 64 24.4 53 0 96-43 96-96v-48h-48v48c0 35.3-28.7 64-64 64s-64-28.7-64-64v-48h-48v48c0 35.3-28.7 64-64 64s-64-28.7-64-64v-48h-48v48c0 35.3-28.7 64-64 64s-64-28.7-64-64v-48H96z"/></svg>');
+            bottom: 10%;
+            left: 10%;
+            animation: bearMove 3s infinite alternate;
+        }
+        .bull {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="%234caf50" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v416c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-48h44.1l99.9 99.9c9 9 21.2 14.1 33.9 14.1H624c8.8 0 16-7.2 16-16V368c0-8.8-7.2-16-16-16zM416 96h44.1l99.9 99.9V352H416V96zm48 368H48V48h320v416zm160-32c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48z"/></svg>');
+            bottom: 10%;
+            right: 10%;
+            animation: bullMove 3s infinite alternate;
+        }
+        @keyframes bearMove {
+            0% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(50px) rotate(-5deg); }
+            100% { transform: translateX(100px) rotate(0deg); }
+        }
+        @keyframes bullMove {
+            0% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(-50px) rotate(5deg); }
+            100% { transform: translateX(-100px) rotate(0deg); }
+        }
+        .fighting {
+            animation-duration: 1s;
+        }
+        .bear.fighting {
+            animation-name: bearFight;
+        }
+        .bull.fighting {
+            animation-name: bullFight;
+        }
+        @keyframes bearFight {
+            0% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(150px) rotate(-10deg); }
+            50% { transform: translateX(100px) rotate(5deg); }
+            75% { transform: translateX(200px) rotate(-15deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        @keyframes bullFight {
+            0% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-150px) rotate(10deg); }
+            50% { transform: translateX(-100px) rotate(-5deg); }
+            75% { transform: translateX(-200px) rotate(15deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        
+        /* Chatbot styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9c27b0, #673ab7);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.6);
+        }
+        
+        .chatbot-button svg {
+            width: 30px;
+            height: 30px;
+            fill: white;
+        }
+        
+        .chatbot-window {
+            width: 350px;
+            height: 450px;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #9c27b0, #673ab7);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chatbot-title {
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .chatbot-message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .bot-message {
+            background: rgba(156, 39, 176, 0.2);
+            border: 1px solid rgba(156, 39, 176, 0.3);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .user-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chatbot-input-container {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chatbot-input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.7);
+            color: white;
+            font-size: 14px;
+        }
+        
+        .chatbot-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9c27b0, #673ab7);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .chatbot-send svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+        
+        /* Withdrawal status modals */
+        .withdrawal-status {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .status-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+        
+        .pending-icon {
+            color: #FFC107;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .completed-icon {
+            color: #4CAF50;
+        }
+        
+        .status-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .status-message {
+            font-size: 16px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .status-details {
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .status-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .status-detail-label {
+            color: #9e9e9e;
+        }
+        
+        .status-detail-value {
+            font-weight: 500;
+        }
+        
+        /* Deposit waiting modal styles */
+        .deposit-waiting-content {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .waiting-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #4caf50;
+            text-shadow: 
+                0 0 10px #fff,
+                0 0 20px #fff,
+                0 0 30px #4caf50,
+                0 0 40px #4caf50,
+                0 0 50px #4caf50,
+                0 0 60px #4caf50,
+                0 0 70px #4caf50;
+            animation: waiting-pulse 2s infinite;
+        }
+        
+        @keyframes waiting-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .waiting-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #4caf50,
+                0 0 20px #4caf50,
+                0 0 25px #4caf50,
+                0 0 30px #4caf50,
+                0 0 35px #4caf50;
+            animation: waiting-neon-flicker 2s infinite alternate;
+        }
+        
+        @keyframes waiting-neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #4caf50,
+                    0 0 20px #4caf50,
+                    0 0 25px #4caf50,
+                    0 0 30px #4caf50,
+                    0 0 35px #4caf50;
+            }
+            20%, 24%, 55% {
+                text-shadow: 
+                    0 0 8px #fff,
+                    0 0 15px #fff,
+                    0 0 20px #4caf50,
+                    0 0 25px #4caf50,
+                    0 0 30px #4caf50,
+                    0 0 35px #4caf50;
+                    0 0 40px #4caf50;
+            }
+        }
+        
+        .waiting-message {
+            font-size: 20px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid;
+            z-index: 2000;
+            max-width: 350px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+        
+        .notification.success {
+            border-left-color: #4caf50;
+        }
+        
+        .notification.info {
+            border-left-color: #2196f3;
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            .history-sidebar {
+                width: 100%;
+                max-height: 300px;
+            }
+        }
+        @media (max-width: 600px) {
+            .color-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .color-btn {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .transaction-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                max-width: 100%;
+            }
+            
+            .balance-amount, .euro-sign {
+                font-size: 28px;
+            }
+            
+            .bear, .bull {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .chatbot-window {
+                width: 300px;
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Rainbow glowing background -->
+    <div class="rainbow-bg"></div>
+    
+    <!-- Bitcoin trading canvas -->
+    <canvas id="bitcoinCanvas"></canvas>
+    
+    <!-- Crypto rain canvas -->
+    <canvas id="cryptoRainCanvas"></canvas>
+    
+    <!-- Dynamic neon lights -->
+    <div class="neon-lights">
+        <div class="neon-light neon-light-1"></div>
+        <div class="neon-light neon-light-2"></div>
+        <div class="neon-light neon-light-3"></div>
+        <div class="neon-light neon-light-4"></div>
+    </div>
+    
+    <!-- Bear and Bull fighting animation -->
+    <div class="market-animals" id="marketAnimals">
+        <div class="bear" id="bear"></div>
+        <div class="bull" id="bull"></div>
+    </div>
+    
+    <!-- Background decorative elements -->
+    <div class="bg-decoration bg-decoration-1"></div>
+    <div class="bg-decoration bg-decoration-2"></div>
+    <div class="bg-decoration bg-decoration-3"></div>
+    <div class="container">
+        <div class="main-content">
+            <header>
+                <div class="header-title">Color Prediction Game</div>
+                <div class="auth-section">
+                    <div class="user-info" id="userInfo">
+                        <span class="user-email neon-glow" id="userEmail"></span>
+                        <button class="btn btn-logout" id="logoutBtn">Logout</button>
+                    </div>
+                    <button class="btn btn-login" id="loginBtn">Login</button>
+                </div>
+            </header>
+            <div class="login-section" id="loginSection">
+                <h2 class="login-title">Welcome to Color Prediction Game</h2>
+                <p class="login-description">Please login or create an account to start playing and win exciting prizes!</p>
+                <button class="btn btn-login" id="loginBtnMain">Login</button>
+                <button class="btn btn-login" id="signupBtnMain" style="margin-left: 15px;">Sign Up</button>
+            </div>
+            <div class="balance-section" id="balanceSection">
+                <div class="balance-container">
+                    <div class="euro-sign">€</div>
+                    <div class="balance-amount"><span id="balance">0.00</span></div>
+                    <div class="euro-sign">€</div>
+                </div>
+                <div class="transaction-buttons">
+                    <button class="btn btn-deposit" id="depositBtn">Deposit</button>
+                    <button class="btn btn-withdraw" id="withdrawBtn">Withdraw</button>
+                </div>
+            </div>
+            <div class="betting-section" id="bettingSection">
+                <div class="amount-input">
+                    <label for="amount">Bet Amount (€1 - €1000):</label>
+                    <div class="amount-control">
+                        <input type="number" id="amount" class="amount-field" min="1" max="1000" value="1" step="1">
+                    </div>
+                </div>
+                <div class="timer-section" id="timerSection">
+                    <div>Time remaining: <span class="timer" id="timer">30</span> seconds</div>
+                </div>
+                <div class="color-buttons">
+                    <button class="color-btn red-btn" data-color="red"></button>
+                    <button class="color-btn green-btn" data-color="green"></button>
+                    <button class="color-btn purple-btn" data-color="purple"></button>
+                </div>
+            </div>
+            <div class="result-section" id="resultSection">
+                <div class="result-color" id="resultColor"></div>
+                <div class="result-message" id="resultMessage">Place your bet!</div>
+            </div>
+        </div>
+        <div class="history-sidebar">
+            <h3 class="history-title">Betting History</h3>
+            <ul class="history-list" id="historyList">
+                <li class="history-item">No bets yet</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <span class="close-btn" id="closeLogin">&times;</span>
+            </div>
+            <input type="text" id="loginId" class="modal-input" placeholder="Enter your ID">
+            <input type="password" id="loginPassword" class="modal-input" placeholder="Enter your password">
+            <div class="login-error" id="loginError">Invalid ID or password</div>
+            <button class="modal-btn" id="confirmLogin">Login</button>
+            <div class="auth-switch">
+                Don't have an account? <a id="switchToSignup">Sign Up</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sign Up</h2>
+                <span class="close-btn" id="closeSignup">&times;</span>
+            </div>
+            <input type="text" id="signupId" class="modal-input" placeholder="Create your ID">
+            <input type="password" id="signupPassword" class="modal-input" placeholder="Create a password">
+            <button class="modal-btn" id="confirmSignup">Sign Up</button>
+            <div class="login-error" id="signupError">ID already registered</div>
+            <div class="auth-switch">
+                Already have an account? <a id="switchToLogin">Login</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Welcome Modal -->
+    <div class="modal" id="welcomeModal">
+        <div class="modal-content welcome-modal-content">
+            <div class="modal-header">
+                <h2>Welcome!</h2>
+                <span class="close-btn" id="closeWelcome">&times;</span>
+            </div>
+            <div class="welcome-icon">🎉</div>
+            <div class="welcome-title">Account Created Successfully!</div>
+            <div class="welcome-message">
+                Welcome to Color Prediction Game! Your account has been created and you're ready to start playing. 
+                Good luck and have fun!
+            </div>
+            <div class="welcome-user-id">Your ID: <span id="welcomeUserId"></span></div>
+            <div class="welcome-bonus">€5 Bonus Added to Your Account!</div>
+            <button class="modal-btn" id="startPlayingBtn">Start Playing</button>
+        </div>
+    </div>
+    
+    <!-- Deposit Modal -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Deposit Funds</h2>
+                <span class="close-btn" id="closeDeposit">&times;</span>
+            </div>
+            
+            <div class="deposit-addresses">
+                <h3>Deposit Addresses</h3>
+                <div class="deposit-address-item">
+                    <div class="deposit-address-label">TRC20 Address:</div>
+                    <div class="deposit-address-value">TDics9JwvG7hdYSpwgWNaosVFwqpti9MRq</div>
+                </div>
+                <div class="deposit-address-item">
+                    <div class="deposit-address-label">Bitcoin Address:</div>
+                    <div class="deposit-address-value">1ECy6BYJadmXAdedHxgCu6AMzpoKxQves5</div>
+                </div>
+            </div>
+            
+            <div class="deposit-limits">
+                <div class="deposit-limits-title">Deposit Information</div>
+                <div>Minimum deposit: $10</div>
+                <div>Maximum deposit: $1000</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Deposit Waiting Modal -->
+    <div class="modal" id="depositWaitingModal">
+        <div class="modal-content deposit-waiting-content">
+            <div class="modal-header">
+                <h2>Deposit Status</h2>
+                <span class="close-btn" id="closeDepositWaiting">&times;</span>
+            </div>
+            <div class="waiting-icon">⏳</div>
+            <div class="waiting-title">Wait for a while sir</div>
+            <div class="waiting-message">
+                The amount will reach to platform in 5 minutes
+            </div>
+            <button class="modal-btn" id="closeWaitingBtn">OK</button>
+        </div>
+    </div>
+    
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Withdraw Funds</h2>
+                <span class="close-btn" id="closeWithdraw">&times;</span>
+            </div>
+            <div class="bonus-warning" id="bonusWarning">
+                You can not withdraw the bonus until you deposit. Please respect the rules.
+            </div>
+            <input type="text" id="withdrawAddress" class="modal-input" placeholder="Enter withdrawal address">
+            <input type="number" id="withdrawAmount" class="modal-input" placeholder="Enter amount (min €10)" min="10">
+            <button class="modal-btn" id="confirmWithdraw">Confirm Withdrawal</button>
+        </div>
+    </div>
+    
+    <!-- Result Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content result-modal-content">
+            <div class="modal-header">
+                <h2>Game Result</h2>
+                <span class="close-btn" id="closeResult">&times;</span>
+            </div>
+            <div class="result-modal-color" id="resultModalColor"></div>
+            <div class="result-modal-message" id="resultModalMessage"></div>
+            <button class="modal-btn" id="playAgainBtn">Play Again</button>
+        </div>
+    </div>
+    
+    <!-- Withdrawal Pending Modal -->
+    <div class="modal" id="withdrawPendingModal">
+        <div class="modal-content withdrawal-status">
+            <div class="modal-header">
+                <h2>Withdrawal Status</h2>
+                <span class="close-btn" id="closeWithdrawPending">&times;</span>
+            </div>
+            <div class="status-icon pending-icon">⏳</div>
+            <div class="status-title">Withdrawal Pending</div>
+            <div class="status-message">
+                Your withdrawal request has been received and is being processed. It will be completed in approximately 5 minutes.
+            </div>
+            <div class="status-details">
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Amount:</div>
+                    <div class="status-detail-value" id="pendingAmount">€0.00</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Address:</div>
+                    <div class="status-detail-value" id="pendingAddress">-</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Status:</div>
+                    <div class="status-detail-value">Pending</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Estimated Time:</div>
+                    <div class="status-detail-value">5 minutes</div>
+                </div>
+            </div>
+            <button class="modal-btn" id="closePendingBtn">OK</button>
+        </div>
+    </div>
+    
+    <!-- Withdrawal Completed Modal -->
+    <div class="modal" id="withdrawCompletedModal">
+        <div class="modal-content withdrawal-status">
+            <div class="modal-header">
+                <h2>Withdrawal Status</h2>
+                <span class="close-btn" id="closeWithdrawCompleted">&times;</span>
+            </div>
+            <div class="status-icon completed-icon">✓</div>
+            <div class="status-title">Withdrawal Completed</div>
+            <div class="status-message">
+                Your withdrawal has been successfully processed and the funds have been sent to your wallet.
+            </div>
+            <div class="status-details">
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Amount:</div>
+                    <div class="status-detail-value" id="completedAmount">€0.00</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Address:</div>
+                    <div class="status-detail-value" id="completedAddress">-</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Status:</div>
+                    <div class="status-detail-value">Completed</div>
+                </div>
+                <div class="status-detail-row">
+                    <div class="status-detail-label">Transaction ID:</div>
+                    <div class="status-detail-value" id="transactionId">-</div>
+                </div>
+            </div>
+            <button class="modal-btn" id="closeCompletedBtn">OK</button>
+        </div>
+    </div>
+    
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-title">Support Assistant</div>
+                <button class="chatbot-close" id="chatbotClose">✕</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="chatbot-message bot-message">
+                    Hello! I'm your support assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="chatbot-input-container">
+                <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Type a message...">
+                <button class="chatbot-send" id="chatbotSend">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <button class="chatbot-button" id="chatbotButton">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+            </svg>
+        </button>
+    </div>
+    
+    <!-- Notification container -->
+    <div id="notificationContainer"></div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Bitcoin trading animation
+            const canvas = document.getElementById('bitcoinCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Bitcoin price data
+            let bitcoinData = [];
+            let maxDataPoints = 100;
+            
+            // Initialize with random data
+            for (let i = 0; i < maxDataPoints; i++) {
+                bitcoinData.push(Math.random() * 100);
+            }
+            
+            // Animation function
+            function animateBitcoin() {
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Update data - shift array and add new value
+                bitcoinData.shift();
+                bitcoinData.push(bitcoinData[bitcoinData.length - 1] + (Math.random() - 0.5) * 5);
+                
+                // Draw grid
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = 1;
+                
+                // Horizontal lines
+                for (let i = 0; i < 10; i++) {
+                    const y = (canvas.height / 10) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // Vertical lines
+                for (let i = 0; i < 10; i++) {
+                    const x = (canvas.width / 10) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                // Draw bitcoin chart
+                ctx.strokeStyle = '#f7931a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                
+                const pointWidth = canvas.width / maxDataPoints;
+                const maxPrice = Math.max(...bitcoinData);
+                const minPrice = Math.min(...bitcoinData);
+                const priceRange = maxPrice - minPrice || 1;
+                
+                for (let i = 0; i < bitcoinData.length; i++) {
+                    const x = i * pointWidth;
+                    const y = canvas.height - ((bitcoinData[i] - minPrice) / priceRange) * canvas.height * 0.8 - canvas.height * 0.1;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                
+                ctx.stroke();
+                
+                // Draw glow effect
+                ctx.shadowColor = '#f7931a';
+                ctx.shadowBlur = 10;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                // Draw Bitcoin label
+                ctx.fillStyle = '#f7931a';
+                ctx.font = '16px Poppins';
+                ctx.fillText('BTC', 20, 30);
+                
+                // Draw current price
+                const currentPrice = bitcoinData[bitcoinData.length - 1];
+                ctx.fillText(`€${currentPrice.toFixed(2)}`, 20, 50);
+                
+                // Continue animation
+                requestAnimationFrame(animateBitcoin);
+            }
+            
+            // Start animation
+            animateBitcoin();
+            
+            // Crypto rain animation
+            const cryptoCanvas = document.getElementById('cryptoRainCanvas');
+            const cryptoCtx = cryptoCanvas.getContext('2d');
+            
+            // Set crypto canvas size
+            function resizeCryptoCanvas() {
+                cryptoCanvas.width = window.innerWidth;
+                cryptoCanvas.height = window.innerHeight;
+            }
+            
+            resizeCryptoCanvas();
+            window.addEventListener('resize', resizeCryptoCanvas);
+            
+            // Crypto symbols
+            const cryptoSymbols = ['₿', 'Ξ', 'Ł', 'Ð', '₮', '◎', '₳', '₡', '₢', '₣', '₤', '₥', '₦', '₧', '₨', '₩', '₪', '₫', '₭', '₮', '₯', '₰', '₱', '₲', '₳', '₴', '₵', '₶', '₷', '₸', '₹', '₺', '₻', '₼', '₽', '₾', '₿'];
+            
+            // Crypto rain particles
+            const particles = [];
+            const particleCount = 80; // Increased for more visible effect
+            
+            // Initialize particles
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * cryptoCanvas.width,
+                    y: Math.random() * cryptoCanvas.height,
+                    speed: Math.random() * 3 + 1,
+                    symbol: cryptoSymbols[Math.floor(Math.random() * cryptoSymbols.length)],
+                    size: Math.random() * 20 + 15, // Increased size
+                    opacity: Math.random() * 0.5 + 0.2, // Increased opacity
+                    color: `hsl(${Math.random() * 360}, 80%, 70%)` // More vibrant colors
+                });
+            }
+            
+            // Animation function for crypto rain
+            function animateCryptoRain() {
+                // Clear canvas with a slight fade effect for trails
+                cryptoCtx.fillStyle = 'rgba(15, 12, 41, 0.05)';
+                cryptoCtx.fillRect(0, 0, cryptoCanvas.width, cryptoCanvas.height);
+                
+                // Update and draw particles
+                particles.forEach(particle => {
+                    // Update position
+                    particle.y += particle.speed;
+                    
+                    // Add slight horizontal movement for more dynamic effect
+                    particle.x += Math.sin(particle.y * 0.01) * 0.5;
+                    
+                    // Reset particle if it goes off screen
+                    if (particle.y > cryptoCanvas.height) {
+                        particle.y = -particle.size;
+                        particle.x = Math.random() * cryptoCanvas.width;
+                    }
+                    
+                    // Draw particle with glow effect
+                    cryptoCtx.font = `${particle.size}px Poppins`;
+                    cryptoCtx.fillStyle = particle.color;
+                    cryptoCtx.globalAlpha = particle.opacity;
+                    
+                    // Add glow effect
+                    cryptoCtx.shadowColor = particle.color;
+                    cryptoCtx.shadowBlur = 10;
+                    
+                    cryptoCtx.fillText(particle.symbol, particle.x, particle.y);
+                    
+                    // Reset shadow
+                    cryptoCtx.shadowBlur = 0;
+                });
+                
+                // Reset global alpha
+                cryptoCtx.globalAlpha = 1;
+                
+                // Continue animation
+                requestAnimationFrame(animateCryptoRain);
+            }
+            
+            // Start crypto rain animation
+            animateCryptoRain();
+            
+            // Elements
+            const loginSection = document.getElementById('loginSection');
+            const balanceSection = document.getElementById('balanceSection');
+            const bettingSection = document.getElementById('bettingSection');
+            const resultSection = document.getElementById('resultSection');
+            const userInfo = document.getElementById('userInfo');
+            const userEmail = document.getElementById('userEmail');
+            const loginBtn = document.getElementById('loginBtn');
+            const loginBtnMain = document.getElementById('loginBtnMain');
+            const signupBtnMain = document.getElementById('signupBtnMain');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const balanceElement = document.getElementById('balance');
+            const amountInput = document.getElementById('amount');
+            const colorButtons = document.querySelectorAll('.color-btn');
+            const resultColor = document.getElementById('resultColor');
+            const resultMessage = document.getElementById('resultMessage');
+            const timerSection = document.getElementById('timerSection');
+            const timerElement = document.getElementById('timer');
+            const historyList = document.getElementById('historyList');
+            const bonusWarning = document.getElementById('bonusWarning');
+            const marketAnimals = document.getElementById('marketAnimals');
+            const bear = document.getElementById('bear');
+            const bull = document.getElementById('bull');
+            
+            // Modals
+            const loginModal = document.getElementById('loginModal');
+            const signupModal = document.getElementById('signupModal');
+            const welcomeModal = document.getElementById('welcomeModal');
+            const depositModal = document.getElementById('depositModal');
+            const depositWaitingModal = document.getElementById('depositWaitingModal');
+            const withdrawModal = document.getElementById('withdrawModal');
+            const resultModal = document.getElementById('resultModal');
+            const withdrawPendingModal = document.getElementById('withdrawPendingModal');
+            const withdrawCompletedModal = document.getElementById('withdrawCompletedModal');
+            const depositBtn = document.getElementById('depositBtn');
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const closeLogin = document.getElementById('closeLogin');
+            const closeSignup = document.getElementById('closeSignup');
+            const closeWelcome = document.getElementById('closeWelcome');
+            const closeDeposit = document.getElementById('closeDeposit');
+            const closeDepositWaiting = document.getElementById('closeDepositWaiting');
+            const closeWithdraw = document.getElementById('closeWithdraw');
+            const closeResult = document.getElementById('closeResult');
+            const closeWithdrawPending = document.getElementById('closeWithdrawPending');
+            const closeWithdrawCompleted = document.getElementById('closeWithdrawCompleted');
+            const closePendingBtn = document.getElementById('closePendingBtn');
+            const closeCompletedBtn = document.getElementById('closeCompletedBtn');
+            const closeWaitingBtn = document.getElementById('closeWaitingBtn');
+            const loginId = document.getElementById('loginId');
+            const loginPassword = document.getElementById('loginPassword');
+            const signupId = document.getElementById('signupId');
+            const signupPassword = document.getElementById('signupPassword');
+            const welcomeUserId = document.getElementById('welcomeUserId');
+            const startPlayingBtn = document.getElementById('startPlayingBtn');
+            const withdrawAddress = document.getElementById('withdrawAddress');
+            const withdrawAmount = document.getElementById('withdrawAmount');
+            const pendingAmount = document.getElementById('pendingAmount');
+            const pendingAddress = document.getElementById('pendingAddress');
+            const completedAmount = document.getElementById('completedAmount');
+            const completedAddress = document.getElementById('completedAddress');
+            const transactionId = document.getElementById('transactionId');
+            const confirmLogin = document.getElementById('confirmLogin');
+            const confirmSignup = document.getElementById('confirmSignup');
+            const confirmWithdraw = document.getElementById('confirmWithdraw');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            const resultModalColor = document.getElementById('resultModalColor');
+            const resultModalMessage = document.getElementById('resultModalMessage');
+            const loginError = document.getElementById('loginError');
+            const signupError = document.getElementById('signupError');
+            const switchToSignup = document.getElementById('switchToSignup');
+            const switchToLogin = document.getElementById('switchToLogin');
+            
+            // Chatbot elements
+            const chatbotButton = document.getElementById('chatbotButton');
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            const chatbotClose = document.getElementById('chatbotClose');
+            const chatbotMessages = document.getElementById('chatbotMessages');
+            const chatbotInput = document.getElementById('chatbotInput');
+            const chatbotSend = document.getElementById('chatbotSend');
+            
+            // Notification container
+            const notificationContainer = document.getElementById('notificationContainer');
+            
+            // Game state
+            let balance = 0.00; // Starting with zero balance
+            let timerInterval;
+            let currentBet = {
+                amount: 0,
+                color: null
+            };
+            let gameCount = 0; // Track the number of games played
+            let isLoggedIn = false;
+            let currentUser = null;
+            let hasDeposited = false; // Track if user has made a deposit
+            let bettingHistory = []; // Store betting history
+            let selectedButton = null; // Track the currently selected button
+            let withdrawalTimeout = null; // Track withdrawal timeout
+            let depositTimeout = null; // Track deposit timeout
+            
+            // Check if user is already logged in
+            checkLoginStatus();
+            
+            function checkLoginStatus() {
+                const savedUser = localStorage.getItem('colorGameUser');
+                if (savedUser) {
+                    currentUser = JSON.parse(savedUser);
+                    isLoggedIn = true;
+                    
+                    // Load hasDeposited status
+                    const savedDepositStatus = localStorage.getItem(`colorGameHasDeposited_${currentUser.id}`);
+                    if (savedDepositStatus) {
+                        hasDeposited = savedDepositStatus === 'true';
+                    }
+                    
+                    // Load betting history
+                    const savedHistory = localStorage.getItem(`colorGameHistory_${currentUser.id}`);
+                    if (savedHistory) {
+                        bettingHistory = JSON.parse(savedHistory);
+                        updateHistoryDisplay();
+                    }
+                    
+                    showLoggedInState();
+                } else {
+                    showLoggedOutState();
+                }
+            }
+            
+            function showLoggedOutState() {
+                loginSection.style.display = 'block';
+                balanceSection.style.display = 'none';
+                bettingSection.style.display = 'none';
+                resultSection.style.display = 'none';
+                userInfo.style.display = 'none';
+                loginBtn.style.display = 'inline-block';
+                
+                // Enhance crypto rain for main page
+                cryptoCanvas.style.opacity = '0.5';
+            }
+            
+            function showLoggedInState() {
+                loginSection.style.display = 'none';
+                balanceSection.style.display = 'block';
+                bettingSection.style.display = 'block';
+                resultSection.style.display = 'block';
+                userInfo.style.display = 'flex';
+                loginBtn.style.display = 'none';
+                userEmail.textContent = `ID: ${currentUser.id}`;
+                
+                // Reduce crypto rain opacity for logged-in state
+                cryptoCanvas.style.opacity = '0.2';
+                
+                // Load user balance from localStorage
+                const savedBalance = localStorage.getItem(`colorGameBalance_${currentUser.id}`);
+                if (savedBalance) {
+                    balance = parseFloat(savedBalance);
+                } else {
+                    balance = 0.00;
+                }
+                updateBalance();
+            }
+            
+            function login(id, password) {
+                // Check if user exists in localStorage
+                const users = JSON.parse(localStorage.getItem('colorGameUsers') || '{}');
+                if (users[id] && users[id].password === password) {
+                    currentUser = {
+                        id: id,
+                        email: id
+                    };
+                    
+                    // Save user to localStorage
+                    localStorage.setItem('colorGameUser', JSON.stringify(currentUser));
+                    
+                    // Load hasDeposited status
+                    const savedDepositStatus = localStorage.getItem(`colorGameHasDeposited_${currentUser.id}`);
+                    if (savedDepositStatus) {
+                        hasDeposited = savedDepositStatus === 'true';
+                    }
+                    
+                    // Load betting history
+                    const savedHistory = localStorage.getItem(`colorGameHistory_${currentUser.id}`);
+                    if (savedHistory) {
+                        bettingHistory = JSON.parse(savedHistory);
+                        updateHistoryDisplay();
+                    }
+                    
+                    isLoggedIn = true;
+                    showLoggedInState();
+                    loginModal.style.display = 'none';
+                    loginError.style.display = 'none';
+                    return true;
+                } else {
+                    loginError.style.display = 'block';
+                    return false;
+                }
+            }
+            
+            function logout() {
+                // Clear user data
+                localStorage.removeItem('colorGameUser');
+                currentUser = null;
+                isLoggedIn = false;
+                hasDeposited = false;
+                bettingHistory = [];
+                showLoggedOutState();
+            }
+            
+            function signup(id, password) {
+                // Check if user already exists
+                const users = JSON.parse(localStorage.getItem('colorGameUsers') || '{}');
+                if (users[id]) {
+                    signupError.textContent = 'ID already registered';
+                    signupError.style.display = 'block';
+                    return false;
+                }
+                
+                // Validate ID is numeric
+                if (isNaN(id)) {
+                    signupError.textContent = 'ID must be a number';
+                    signupError.style.display = 'block';
+                    return false;
+                }
+                
+                // Create new user
+                const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                users[id] = {
+                    id: userId,
+                    password: password
+                };
+                
+                // Save users to localStorage
+                localStorage.setItem('colorGameUsers', JSON.stringify(users));
+                
+                // Login the new user
+                currentUser = {
+                    id: id,
+                    email: id
+                };
+                
+                // Save user to localStorage
+                localStorage.setItem('colorGameUser', JSON.stringify(currentUser));
+                
+                // Set initial balance with bonus
+                balance = 5.00;
+                localStorage.setItem(`colorGameBalance_${currentUser.id}`, balance.toString());
+                
+                // Set hasDeposited to false initially
+                hasDeposited = false;
+                localStorage.setItem(`colorGameHasDeposited_${currentUser.id}`, 'false');
+                
+                // Initialize empty betting history
+                bettingHistory = [];
+                localStorage.setItem(`colorGameHistory_${currentUser.id}`, JSON.stringify(bettingHistory));
+                
+                // Show welcome modal
+                welcomeUserId.textContent = id;
+                welcomeModal.style.display = 'flex';
+                
+                return true;
+            }
+            
+            // Update balance display and save to localStorage
+            function updateBalance() {
+                balanceElement.textContent = balance.toFixed(2);
+                if (currentUser) {
+                    localStorage.setItem(`colorGameBalance_${currentUser.id}`, balance.toString());
+                }
+            }
+            
+            // Validate bet amount
+            function validateBetAmount() {
+                const amount = parseFloat(amountInput.value);
+                if (isNaN(amount) || amount < 1 || amount > 1000) {
+                    resultMessage.textContent = "Please enter a valid bet amount between €1 and €1000";
+                    return false;
+                }
+                if (amount > balance) {
+                    resultMessage.textContent = "Insufficient balance";
+                    return false;
+                }
+                return true;
+            }
+            
+            // Determine if the player should win or lose based on the color
+            function shouldWin(color) {
+                // 100% win rate for green and purple
+                if (color === 'green' || color === 'purple') {
+                    return true;
+                }
+                
+                // 96% win rate for red
+                if (color === 'red') {
+                    return Math.random() < 0.96;
+                }
+                
+                // Default case (shouldn't happen)
+                return Math.random() < 0.5;
+            }
+            
+            // Update betting history display
+            function updateHistoryDisplay() {
+                // Clear current history
+                historyList.innerHTML = '';
+                
+                if (bettingHistory.length === 0) {
+                    const noHistoryItem = document.createElement('li');
+                    noHistoryItem.className = 'history-item';
+                    noHistoryItem.textContent = 'No bets yet';
+                    historyList.appendChild(noHistoryItem);
+                    return;
+                }
+                
+                // Add each bet to the history list (newest first)
+                bettingHistory.slice().reverse().forEach(bet => {
+                    const historyItem = document.createElement('li');
+                    historyItem.className = `history-item ${bet.result ? 'win' : 'lose'}`;
+                    
+                    const historyNumber = document.createElement('div');
+                    historyNumber.className = 'history-number';
+                    historyNumber.textContent = `Bet #${bet.number}`;
+                    
+                    const historyDetails = document.createElement('div');
+                    historyDetails.className = 'history-details';
+                    
+                    const colorSpan = document.createElement('span');
+                    colorSpan.className = 'history-color';
+                    colorSpan.style.backgroundColor = 
+                        bet.color === 'red' ? '#f44336' : 
+                        bet.color === 'green' ? '#4caf50' : '#9c27b0';
+                    
+                    const detailsText = document.createTextNode(`€${bet.amount.toFixed(2)} on ${bet.color}`);
+                    historyDetails.appendChild(colorSpan);
+                    historyDetails.appendChild(detailsText);
+                    
+                    const historyResult = document.createElement('div');
+                    historyResult.className = 'history-result';
+                    historyResult.textContent = bet.result ? 'WIN' : 'LOSE';
+                    
+                    historyItem.appendChild(historyNumber);
+                    historyItem.appendChild(historyDetails);
+                    historyItem.appendChild(historyResult);
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // Start the timer
+            function startTimer() {
+                let timeLeft = 30;
+                timerSection.style.display = 'block';
+                timerElement.textContent = timeLeft;
+                
+                // Add neon glow to timer
+                timerElement.classList.add('neon-glow');
+                
+                // Disable betting controls
+                amountInput.disabled = true;
+                colorButtons.forEach(btn => btn.disabled = true);
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        // Remove neon glow from timer
+                        timerElement.classList.remove('neon-glow');
+                        showResult();
+                    }
+                }, 1000);
+            }
+            
+            // Show result after timer ends
+            function showResult() {
+                // Hide bear and bull fighting animation
+                marketAnimals.style.display = 'none';
+                bear.classList.remove('fighting');
+                bull.classList.remove('fighting');
+                
+                // Remove neon glow from selected button
+                if (selectedButton) {
+                    selectedButton.classList.remove('neon-glow-effect');
+                    selectedButton = null;
+                }
+                
+                // Determine if player should win based on color
+                const playerWins = shouldWin(currentBet.color);
+                
+                // Generate random color (but result is predetermined by pattern)
+                const colors = ['red', 'green', 'purple'];
+                let randomColor;
+                
+                if (playerWins) {
+                    // Player wins - generate the same color they bet on
+                    randomColor = currentBet.color;
+                } else {
+                    // Player loses - generate a different color
+                    do {
+                        randomColor = colors[Math.floor(Math.random() * colors.length)];
+                    } while (randomColor === currentBet.color);
+                }
+                
+                // Show result in modal
+                resultModalColor.style.backgroundColor = 
+                    randomColor === 'red' ? '#f44336' : 
+                    randomColor === 'green' ? '#4caf50' : '#9c27b0';
+                
+                // Add bet to history
+                const betRecord = {
+                    number: gameCount + 1,
+                    amount: currentBet.amount,
+                    color: currentBet.color,
+                    result: playerWins,
+                    resultColor: randomColor
+                };
+                
+                bettingHistory.push(betRecord);
+                localStorage.setItem(`colorGameHistory_${currentUser.id}`, JSON.stringify(bettingHistory));
+                updateHistoryDisplay();
+                
+                if (playerWins) {
+                    // Win
+                    const winAmount = currentBet.amount * 2;
+                    balance += winAmount;
+                    updateBalance();
+                    resultModalMessage.textContent = "Win some more!";
+                    resultModalMessage.className = 'result-modal-message win-message';
+                } else {
+                    // Lose
+                    resultModalMessage.textContent = "Hey there, the luck is still there. Don't give up.";
+                    resultModalMessage.className = 'result-modal-message lose-message';
+                }
+                
+                // Increment game count
+                gameCount++;
+                
+                // Show result modal
+                resultModal.style.display = 'flex';
+                
+                // Reset betting controls
+                timerSection.style.display = 'none';
+                amountInput.disabled = false;
+                colorButtons.forEach(btn => btn.disabled = false);
+            }
+            
+            // Create euro particle animation
+            function createEuroParticle(x, y) {
+                const particle = document.createElement('div');
+                particle.className = 'euro-particle';
+                particle.textContent = '€';
+                
+                // Set initial position
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                // Random direction
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                // Set CSS variables for animation
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+                
+                // Set animation
+                particle.style.animation = 'euro-break 1s ease-out forwards';
+                
+                // Add to document
+                document.body.appendChild(particle);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+            
+            // Create multiple euro particles
+            function createEuroParticles(x, y, count = 10) {
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        createEuroParticle(x, y);
+                    }, i * 50);
+                }
+            }
+            
+            // Place a bet
+            function placeBet(color, button) {
+                if (!validateBetAmount()) return;
+                
+                const betAmount = parseFloat(amountInput.value);
+                balance -= betAmount;
+                updateBalance();
+                
+                // Add neon glow effect to button
+                button.classList.add('neon-glow-effect');
+                selectedButton = button;
+                
+                // Create euro particles animation
+                const rect = button.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                createEuroParticles(x, y, 15);
+                
+                // Store current bet
+                currentBet = {
+                    amount: betAmount,
+                    color: color
+                };
+                
+                // Start bear and bull fighting animation
+                marketAnimals.style.display = 'block';
+                bear.classList.add('fighting');
+                bull.classList.add('fighting');
+                
+                // Start timer
+                startTimer();
+                
+                // Update message
+                resultMessage.textContent = `You bet €${betAmount.toFixed(2)} on ${color}. Waiting for result...`;
+                resultColor.style.display = 'none';
+            }
+            
+            // Show notification
+            function showNotification(title, message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const notificationTitle = document.createElement('div');
+                notificationTitle.className = 'notification-title';
+                notificationTitle.textContent = title;
+                
+                const notificationMessage = document.createElement('div');
+                notificationMessage.className = 'notification-message';
+                notificationMessage.textContent = message;
+                
+                notification.appendChild(notificationTitle);
+                notification.appendChild(notificationMessage);
+                
+                notificationContainer.appendChild(notification);
+                
+                // Show notification
+                setTimeout(() => {
+                    notification.classList.add('show');
+                }, 10);
+                
+                // Hide notification after 5 seconds
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 5000);
+            }
+            
+            // Chatbot functionality
+            function toggleChatbot() {
+                if (chatbotWindow.style.display === 'flex') {
+                    chatbotWindow.style.display = 'none';
+                } else {
+                    chatbotWindow.style.display = 'flex';
+                    chatbotInput.focus();
+                }
+            }
+            
+            function addChatbotMessage(message, isUser = false) {
+                const messageElement = document.createElement('div');
+                messageElement.className = `chatbot-message ${isUser ? 'user-message' : 'bot-message'}`;
+                messageElement.textContent = message;
+                
+                chatbotMessages.appendChild(messageElement);
+                
+                // Scroll to bottom
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+            
+            function sendChatbotMessage() {
+                const message = chatbotInput.value.trim();
+                if (!message) return;
+                
+                // Add user message
+                addChatbotMessage(message, true);
+                
+                // Clear input
+                chatbotInput.value = '';
+                
+                // Generate bot response
+                setTimeout(() => {
+                    const response = generateBotResponse(message);
+                    addChatbotMessage(response);
+                }, 500);
+            }
+            
+            function generateBotResponse(userMessage) {
+                const message = userMessage.toLowerCase();
+                
+                // Simple response patterns
+                if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                    return "Hello there! How can I assist you today?";
+                }
+                
+                if (message.includes('help') || message.includes('support')) {
+                    return "I'm here to help! You can ask me about the game, deposits, withdrawals, or any other questions you might have. For direct support, email us at support.colorgame@gmail.com";
+                }
+                
+                if (message.includes('deposit')) {
+                    return "To make a deposit, click on the 'Deposit' button in the balance section. You can use TRC20 or Bitcoin addresses. The minimum deposit is $10 and maximum is $1000.";
+                }
+                
+                if (message.includes('withdraw')) {
+                    return "To withdraw funds, click on the 'Withdraw' button. Please note that you need to make a deposit before you can withdraw.";
+                }
+                
+                if (message.includes('bonus')) {
+                    return "New users receive a €5 bonus upon registration. However, you need to make a deposit before you can withdraw any funds, including the bonus.";
+                }
+                
+                if (message.includes('win') || message.includes('lose')) {
+                    return "The game outcomes are randomly generated. Green and purple have a 100% win rate, while red has a 96% win rate. Good luck!";
+                }
+                
+                if (message.includes('contact') || message.includes('email')) {
+                    return "For support inquiries, you can contact us at support.colorgame@gmail.com. We'll respond to your email as soon as possible!";
+                }
+                
+                if (message.includes('thank')) {
+                    return "You're welcome! Is there anything else I can help you with?";
+                }
+                
+                if (message.includes('bye') || message.includes('goodbye')) {
+                    return "Goodbye! Feel free to come back if you have more questions. Have a great day!";
+                }
+                
+                // Default response
+                const defaultResponses = [
+                    "I'm not sure I understand. Could you rephrase that?",
+                    "That's an interesting question. Let me know if you need help with deposits, withdrawals, or game rules.",
+                    "I'm here to help! Feel free to ask about the game or any other concerns.",
+                    "Thanks for your message. How else can I assist you today?"
+                ];
+                
+                return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+            }
+            
+            // Event listeners for login/logout
+            loginBtn.addEventListener('click', () => {
+                loginModal.style.display = 'flex';
+            });
+            
+            loginBtnMain.addEventListener('click', () => {
+                loginModal.style.display = 'flex';
+            });
+            
+            signupBtnMain.addEventListener('click', () => {
+                signupModal.style.display = 'flex';
+            });
+            
+            logoutBtn.addEventListener('click', () => {
+                logout();
+            });
+            
+            // Login modal controls
+            closeLogin.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                loginError.style.display = 'none';
+            });
+            
+            confirmLogin.addEventListener('click', () => {
+                const id = loginId.value.trim();
+                const password = loginPassword.value;
+                
+                if (id && password) {
+                    login(id, password);
+                } else {
+                    loginError.textContent = 'Please enter both ID and password';
+                    loginError.style.display = 'block';
+                }
+            });
+            
+            // Handle Enter key in login inputs
+            loginId.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginPassword.focus();
+                }
+            });
+            
+            loginPassword.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const id = loginId.value.trim();
+                    const password = loginPassword.value;
+                    
+                    if (id && password) {
+                        login(id, password);
+                    } else {
+                        loginError.textContent = 'Please enter both ID and password';
+                        loginError.style.display = 'block';
+                    }
+                }
+            });
+            
+            // Signup modal controls
+            closeSignup.addEventListener('click', () => {
+                signupModal.style.display = 'none';
+                signupError.style.display = 'none';
+            });
+            
+            confirmSignup.addEventListener('click', () => {
+                const id = signupId.value.trim();
+                const password = signupPassword.value;
+                
+                if (!id || !password) {
+                    signupError.textContent = 'Please enter both ID and password';
+                    signupError.style.display = 'block';
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    signupError.textContent = 'Password must be at least 6 characters';
+                    signupError.style.display = 'block';
+                    return;
+                }
+                
+                signup(id, password);
+            });
+            
+            // Welcome modal controls
+            closeWelcome.addEventListener('click', () => {
+                welcomeModal.style.display = 'none';
+                showLoggedInState();
+            });
+            
+            startPlayingBtn.addEventListener('click', () => {
+                welcomeModal.style.display = 'none';
+                showLoggedInState();
+            });
+            
+            // Switch between login and signup modals
+            switchToSignup.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                signupModal.style.display = 'flex';
+                loginError.style.display = 'none';
+            });
+            
+            switchToLogin.addEventListener('click', () => {
+                signupModal.style.display = 'none';
+                loginModal.style.display = 'flex';
+                signupError.style.display = 'none';
+            });
+            
+            // Event listeners for color buttons
+            colorButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!isLoggedIn) {
+                        loginModal.style.display = 'flex';
+                        return;
+                    }
+                    const color = this.getAttribute('data-color');
+                    placeBet(color, this);
+                });
+            });
+            
+            // Modal controls
+            depositBtn.addEventListener('click', () => {
+                if (!isLoggedIn) {
+                    loginModal.style.display = 'flex';
+                    return;
+                }
+                depositModal.style.display = 'flex';
+            });
+            
+            withdrawBtn.addEventListener('click', () => {
+                if (!isLoggedIn) {
+                    loginModal.style.display = 'flex';
+                    return;
+                }
+                
+                // Check if user has deposited
+                if (!hasDeposited) {
+                    bonusWarning.style.display = 'block';
+                } else {
+                    bonusWarning.style.display = 'none';
+                }
+                
+                withdrawModal.style.display = 'flex';
+            });
+            
+            closeDeposit.addEventListener('click', () => {
+                depositModal.style.display = 'none';
+            });
+            
+            closeDepositWaiting.addEventListener('click', () => {
+                depositWaitingModal.style.display = 'none';
+            });
+            
+            closeWithdraw.addEventListener('click', () => {
+                withdrawModal.style.display = 'none';
+            });
+            
+            closeResult.addEventListener('click', () => {
+                resultModal.style.display = 'none';
+            });
+            
+            playAgainBtn.addEventListener('click', () => {
+                resultModal.style.display = 'none';
+            });
+            
+            // Withdrawal status modal controls
+            closeWithdrawPending.addEventListener('click', () => {
+                withdrawPendingModal.style.display = 'none';
+            });
+            
+            closeWithdrawCompleted.addEventListener('click', () => {
+                withdrawCompletedModal.style.display = 'none';
+            });
+            
+            closePendingBtn.addEventListener('click', () => {
+                withdrawPendingModal.style.display = 'none';
+            });
+            
+            closeCompletedBtn.addEventListener('click', () => {
+                withdrawCompletedModal.style.display = 'none';
+            });
+            
+            closeWaitingBtn.addEventListener('click', () => {
+                depositWaitingModal.style.display = 'none';
+            });
+            
+            confirmWithdraw.addEventListener('click', () => {
+                const address = withdrawAddress.value.trim();
+                const amount = parseFloat(withdrawAmount.value);
+                
+                if (!address) {
+                    showNotification("Invalid Address", "Please enter a withdrawal address", "info");
+                    return;
+                }
+                
+                if (isNaN(amount) || amount < 10) {
+                    showNotification("Invalid Amount", "Minimum withdrawal amount is €10", "info");
+                    return;
+                }
+                
+                if (amount > balance) {
+                    showNotification("Insufficient Balance", "You don't have enough balance for this withdrawal", "info");
+                    return;
+                }
+                
+                // Check if user has deposited
+                if (!hasDeposited) {
+                    showNotification("Withdrawal Restricted", "You need to make a deposit before you can withdraw funds", "info");
+                    return;
+                }
+                
+                // Process withdrawal
+                balance -= amount;
+                updateBalance();
+                
+                // Show pending modal
+                pendingAmount.textContent = `€${amount.toFixed(2)}`;
+                pendingAddress.textContent = address;
+                withdrawModal.style.display = 'none';
+                withdrawPendingModal.style.display = 'flex';
+                
+                // Show notification
+                showNotification("Withdrawal Initiated", "Your withdrawal request has been received and is being processed", "info");
+                
+                // Set timeout for completed withdrawal
+                withdrawalTimeout = setTimeout(() => {
+                    // Generate random transaction ID
+                    const txId = 'tx_' + Math.random().toString(36).substr(2, 9);
+                    
+                    // Show completed modal
+                    completedAmount.textContent = `€${amount.toFixed(2)}`;
+                    completedAddress.textContent = address;
+                    transactionId.textContent = txId;
+                    withdrawPendingModal.style.display = 'none';
+                    withdrawCompletedModal.style.display = 'flex';
+                    
+                    // Show notification
+                    showNotification("Withdrawal Completed", "Your withdrawal has been successfully processed", "success");
+                }, 300000); // 5 minutes
+            });
+            
+            // Chatbot event listeners
+            chatbotButton.addEventListener('click', toggleChatbot);
+            chatbotClose.addEventListener('click', toggleChatbot);
+            
+            chatbotSend.addEventListener('click', sendChatbotMessage);
+            
+            chatbotInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatbotMessage();
+                }
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (event) => {
+                if (event.target === loginModal) {
+                    loginModal.style.display = 'none';
+                    loginError.style.display = 'none';
+                }
+                if (event.target === signupModal) {
+                    signupModal.style.display = 'none';
+                    signupError.style.display = 'none';
+                }
+                if (event.target === welcomeModal) {
+                    welcomeModal.style.display = 'none';
+                    showLoggedInState();
+                }
+                if (event.target === depositModal) {
+                    depositModal.style.display = 'none';
+                }
+                if (event.target === depositWaitingModal) {
+                    depositWaitingModal.style.display = 'none';
+                }
+                if (event.target === withdrawModal) {
+                    withdrawModal.style.display = 'none';
+                }
+                if (event.target === resultModal) {
+                    resultModal.style.display = 'none';
+                }
+                if (event.target === withdrawPendingModal) {
+                    withdrawPendingModal.style.display = 'none';
+                }
+                if (event.target === withdrawCompletedModal) {
+                    withdrawCompletedModal.style.display = 'none';
+                }
+            });
+            
+            // Validate amount input
+            amountInput.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                if (value < 1) this.value = 1;
+                if (value > 1000) this.value = 1000;
+            });
+        });
+    </script>
+</body>
+</html>
